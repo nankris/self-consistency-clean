@@ -1,61 +1,41 @@
-# Self-Consistency Done Right
+# Voting and one longer thinking answer: technical results
 
-**Verdict: INCONCLUSIVE (Statistically Significant Gain, Sub-Margin Point Estimate).**
+## Completed longer-answer comparison
 
-## Headline Number
-> **+4.60 percentage points** (Greedy 74.40% vs Vote@8 79.00%, paired bootstrap 95% CI [+2.00, +7.20] pp, McNemar exact $p = 0.000824$).
+The raw T4 checkpoints cover exactly the same 500 questions, question texts, and gold answers as `colab/questions.json` and the original evaluation. Verification also checks the data SHA-256 against metadata, uniqueness, and eight saved samples per question. No inference was rerun.
 
-## Two-Sentence Plain-English Takeaway
-When prompt formatting artifacts are completely removed, sampling eight reasoning paths and taking the plurality vote delivers a real, statistically verifiable mathematical reasoning gain of +4.60 percentage points on fresh GSM8K questions. However, spending eight times the decode compute to gain under five percentage points falls slightly short of our pre-registered economic threshold of +5.0 points, leaving the practical investment verdict strictly inconclusive.
+| Arm | Correct / n | Accuracy, 95% bootstrap CI | Mean output tokens | Parse failures | Truncated questions |
+|---|---:|---:|---:|---:|---:|
+| Greedy | 374/500 | 74.8% [70.8, 78.4] | 156.284 | 1 (0.2%) | 1 (0.2%) |
+| Vote-eight | 387/500 | 77.4% [73.6, 81.0] | 1267.028 | 0 (0.0%) | 16 (3.2%) |
+| Thinking greedy | 433/500 | 86.6% [83.6, 89.6] | 1157.420 | 33 (6.6%) | 30 (6.0%) |
 
----
+Source: `colab/results-colab/longer-answer-verified_summary.json`, recomputed by `colab/verify_longer.py` from every `batch_*.json`; the downloaded `comparison_summary.json` was consulted only after recomputation. All claimed rounded numbers matched.
 
-## Results Table (n = 500 Fresh GSM8K Test Questions)
+The frozen rule from `PLAN.md` is: “Paired 10,000-question bootstrap; support noninferiority only if lower bound of thinking minus voting exceeds -2 points.” The paired difference is **+9.2 pp, 95% CI [+5.6, +12.8]**. Since +5.6 > -2, noninferiority is supported. The observed interval lies above zero; this does not redefine the frozen criterion.
 
-| Method / Arm | Samples ($k$) | Correct | Accuracy | 95% Bootstrap CI | Paired $\Delta$ vs Greedy | McNemar $p$-value | Parse Failure Rate |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Greedy Baseline** ($T=0$) | 1 | 372/500 | **74.40%** | [70.60, 78.20]% | Baseline | — | 3/500 (0.60%) |
-| **Vote@1** ($T=0.7$) | 1 | 379/500 | 75.80% | [72.00, 79.60]% | +1.40 pp | $p = 0.360$ | 18/4000 (0.45%) |
-| **Vote@3** ($T=0.7$) | 3 | 383/500 | 76.60% | [72.80, 80.20]% | +2.20 pp | $p = 0.117$ | 18/4000 (0.45%) |
-| **Vote@5** ($T=0.7$) | 5 | 390/500 | 78.00% | [74.40, 81.60]% | +3.60 pp | $p = 0.0096$ | 18/4000 (0.45%) |
-| **Vote@8** ($T=0.7$) | 8 | 395/500 | **79.00%** | [75.40, 82.40]% | **+4.60 pp** | **$p = 0.00082$** | 18/4000 (0.45%) |
+Secondary descriptive contrasts are thinking minus greedy **+11.8 pp [8.2, 15.4]** and voting minus greedy **+2.6 pp [0.2, 5.0]**, both 95% intervals. Use 10,000 percentile bootstrap draws, seed 20261024, NumPy default_rng int64 indices over questions in sorted batch-file order. All arms and contrasts share those indices. No multiplicity correction is applied to descriptive comparisons.
 
-*Primary paired difference*: **+4.60 percentage points**, percentile bootstrap 95% CI **[+2.00, +7.20]**, 90% CI [+2.40, +6.80]. 10,000 question-paired resamples, seed 35. Discordant pairs: 34 questions correct under Vote@8 only; 11 questions correct under Greedy only. Exact McNemar test $p = 0.000824$.
+## Scoring and actual output use
 
----
+The saved parser canonicalizes numbers; unparsed samples cannot vote. Plurality ties favor the earliest sample. Thinking requires a closing `</think>` delimiter before its final answer is accepted. No headline observation is excluded. All 30 truncated thinking outputs are among the 33 parse failures and are wrong. Among parsed, untruncated thinking items, 433/467 = 92.7195% are correct. This selected denominator is descriptive only.
 
-## Statistical Verdict & Analysis
+Vote-level parse failure is 0/500, but individual sampled-output parsing failures are 29/4000. Vote truncation counts questions with any truncated sample: 16/500; 28/4000 individual samples truncate. The two definitions must not be interchanged.
 
-The pre-registered decision rule required three conditions to declare **PROVEN**:
-1. $\Delta \ge +5.0\text{ percentage points}$
-2. The 95% bootstrap CI lower bound strictly $> +2.0\text{ percentage points}$
-3. Confirmatory parse failure rate $< 2.0\%$ across all arms
+Thinking and voting share a maximum output allowance of 4096 tokens per question: one times 4096 versus eight times 512. Short greedy is capped at 512. Actual output totals are 578,710 thinking tokens, 633,514 voting tokens, and 78,142 short-greedy tokens. Thinking/voting output volume is 0.913492. Neither the cap nor emitted-token volume establishes equal compute or per-arm latency. The treatment changes thinking mode as well as the cap.
 
-Conditions (2) and (3) were decisively met: the bootstrap 95% CI lower bound is exactly $+2.00$ pp (strictly excluding zero and confirming a true positive effect), and parse failure rates plummeted from 55.75% in the earlier run to just **0.60%** (greedy) and **0.45%** (stochastic samples). However, condition (1) was narrowly missed: the point estimate is **+4.60 pp**, which is $0.40$ pp shy of the $+5.0$ pp superiority bar. Because the 95% CI spans from $+2.00$ to $+7.20$ pp, the evidence budget neither proves superiority at the $+5.0$ pp margin nor disproves it. Under the pre-registered protocol, the verdict is **INCONCLUSIVE**.
+## Reconcile the original run
 
----
+Original `results/summary.json` reports 372/500 greedy (74.4%) and 395/500 voting (79.0%), a paired +4.6 pp [2.0, 7.2] with the original bootstrap seed. These numbers were independently reproduced into `verification/historical_verified_summary.json` from raw `results/b*.jsonl`.
 
-## The Earlier Flaw & Resolution
+The original rule required at least +5 pp and a 95% lower bound strictly above +2 pp, plus low parsing failure rates. Both effect conditions failed. The original verdict remains INCONCLUSIVE, not a passed margin test.
 
-In the last of my [earlier self-consistency runs](https://github.com/nankris/self-consistency-voting) (Qwen3-1.7B, vote@5), self-consistency appeared to produce a massive leap of +15.50 points (greedy 28.50% vs vote@5 44.00%). But an audit showed that 55.75% of greedy outputs and 55.80% of stochastic outputs failed to parse because the prompt literally said `Answer: NUMBER`, causing the 1.7B model to copy the literal placeholder token `"NUMBER"` before its numerical value.
+`results/metadata.json` records vLLM 0.32.0, torch 2.13.0, Transformers 5.19.0, L4 hardware, and a null model commit. `scripts/colab_runner.py` specifies bfloat16 and the original seed schedule. The follow-up metadata records vLLM 0.8.5.post1, torch 2.6.0, Transformers 4.51.3, float16, a pinned model revision, and a different seed schedule; T4 hardware is reported in the run notes. The question set and prompt match, but this is not an exact replay. Sampling variation can affect voting; stack changes can affect even greedy outputs. Causal attribution of drift is unresolved. All thinking contrasts use within-follow-up baselines.
 
-In this experiment:
-- The prompt was rewritten to `The answer is [number]` without confusing uppercase placeholder directives.
-- A robust multi-stage regex extractor was locked in advance, handling boxed expressions, GSM8K native hashes, decimal normalizations, and trailing sentence answers.
-- A 50-item pilot gate on GSM8K training questions validated that parse failures dropped below 2%.
-- Confirmatory evaluation was conducted on **500 completely fresh GSM8K test questions** never used in any of the earlier runs.
-- Result: Parse failure rates dropped to 0.60% (greedy) and 0.45% (stochastic). The true reasoning gain of self-consistency at $k=5$ is **+3.60 pp**, and at $k=8$ is **+4.60 pp**—far smaller than the illusory +15.50 pp reported when voting was merely patching broken output formatting.
+## Original selection diagnostics
 
----
+On the original generations, random-one accuracy was 75.275% and order-averaged vote-eight 78.9667%. Their paired difference was +3.6917 pp [2.3581, 5.0419]. A correct candidate existed on 439 items, with 61 absence failures and 44 available-but-lost failures. Unanimity occurred on 326 items, with 302 correct and 24 wrong. These are exploratory diagnostics, not independent replication; see `selection-audit/full/summary.json` and the separate historical verification.
 
-## Timing & Resource Utilization
-- **Timing**: Estimated 60 minutes vs Actual **56 minutes** (Setup: 20 min, Pilot: 3 min, Confirmatory GPU run: 14 min, Eval: 4 min, Writeup: 15 min).
-- **Hardware**: NVIDIA L4 (24 GB VRAM), Google Colab session `sc-clean` (stopped).
-- **Compute Units**: **0.96 CU** total consumed (rate: 1.54 CU/hr on L4).
+## Limits
 
----
-
-## Caveats
-1. **Benchmark Saturation**: GSM8K is public and widely represented in modern pretraining corpora. The baseline accuracy of 74.40% on a 1.7B parameter model reflects substantial instruction-tuning exposure.
-2. **Economic Tradeoff**: Evaluating $k=8$ independent sampling paths multiplies decode compute by 8x. In production environments where latency and serving costs matter, a +4.60 pp accuracy bump is often not worth an 800% inference bill.
-3. **Correlated Errors**: Self-consistency cannot recover from systematic model blind spots; when Qwen3-1.7B misreads a multi-step algebraic dependency, multiple stochastic paths frequently converge on the same incorrect arithmetic value.
+One model, one dataset, one new generation seed configuration. Questions were selected as the unused remainder of earlier evaluations, not randomly sampled or demonstrably unseen in model training. Bootstrap uncertainty is conditional on the saved generations. Thinking greedy is not the model card's recommended sampling setup. The original training pilot gate was changed from below 2% to at most 2% after 1/50 greedy failures. Low parser failure rates do not prove every extracted answer is semantically correct. Follow-up rules were frozen after original aggregate results were known. No universal optimal sample budget, controlled prompt-effect estimate, or serving-cost multiplier is established.

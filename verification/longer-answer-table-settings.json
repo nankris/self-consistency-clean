@@ -1,0 +1,9 @@
+{
+  "title": "One longer thinking answer leads this comparison",
+  "subtitle": "Same 500 GSM8K questions \u00b7 equal maximum output allowance for thinking and voting",
+  "footnote": "Question-bootstrap accuracy intervals. Vote truncation: any of eight samples hits its cap.\nVote parse failure: no sample yields an accepted answer. Actual tokens and compute are not matched.",
+  "width": 1300,
+  "highlight": [
+    3
+  ]
+}

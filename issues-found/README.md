@@ -1,6 +1,6 @@
 # Issues found
 
-One file per issue, from an independent review on 21 Oct 2026.
+Issues documented on 21 October 2026, with completed-result verification updates on 26 October 2026.
 
 | file | issue | status |
 |---|---|---|
@@ -14,3 +14,10 @@ One file per issue, from an independent review on 21 Oct 2026.
 | [08-blog-overclaim.md](08-blog-overclaim.md) | Blog overclaim | Open, documented |
 | [09-blog-states-qwen3-1.md](09-blog-states-qwen3-1.md) | Blog states "Qwen3-1 | Open, documented |
 | [10-multiple-k-comparisons.md](10-multiple-k-comparisons.md) | Multiple k comparisons | Open, documented |
+
+- [Agreement and selection](11-agreement-and-selection.md): completed exploratory subset and availability analyses.
+- [Cost and reproducibility](12-cost-and-reproducibility.md): token-volume correction, historical revision limitation, completed longer-answer comparison.
+
+- [Baseline drift between runs](13-baseline-drift.md): reporting corrected; stack and sampling contributions cannot be isolated.
+- [Thinking failures and truncation](14-thinking-failures-and-truncation.md): full-sample scoring preserved; denominators and overlap clarified.
+- [Output allowance and compute](15-output-allowance-and-compute.md): equal caps distinguished from actual tokens, compute, and latency.

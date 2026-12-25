@@ -1,0 +1,180 @@
+{
+  "n": 500,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 20261024,
+  "bootstrap_method": "Paired question percentile, NumPy default_rng int64 indices in sorted batch-file order; same indices for all contrasts. Arm intervals and secondary contrasts descriptive.",
+  "arms": {
+    "greedy": {
+      "n": 500,
+      "correct": 374,
+      "accuracy": {
+        "estimate": 0.748,
+        "ci95": [
+          0.708,
+          0.784
+        ]
+      },
+      "parse_failure_count": 1,
+      "parse_failure_rate": 0.002,
+      "truncation_count": 1,
+      "truncation_rate": 0.002,
+      "total_output_tokens": 78142,
+      "mean_output_tokens": 156.284
+    },
+    "vote8": {
+      "n": 500,
+      "correct": 387,
+      "accuracy": {
+        "estimate": 0.774,
+        "ci95": [
+          0.736,
+          0.81
+        ]
+      },
+      "parse_failure_count": 0,
+      "parse_failure_rate": 0.0,
+      "truncation_count": 16,
+      "truncation_rate": 0.032,
+      "total_output_tokens": 633514,
+      "mean_output_tokens": 1267.028
+    },
+    "thinking_greedy": {
+      "n": 500,
+      "correct": 433,
+      "accuracy": {
+        "estimate": 0.866,
+        "ci95": [
+          0.836,
+          0.896
+        ]
+      },
+      "parse_failure_count": 33,
+      "parse_failure_rate": 0.066,
+      "truncation_count": 30,
+      "truncation_rate": 0.06,
+      "total_output_tokens": 578710,
+      "mean_output_tokens": 1157.42
+    }
+  },
+  "contrasts": {
+    "thinking_minus_vote8": {
+      "estimate": 0.092,
+      "ci95": [
+        0.056,
+        0.128
+      ]
+    },
+    "thinking_minus_greedy": {
+      "estimate": 0.118,
+      "ci95": [
+        0.082,
+        0.154
+      ]
+    },
+    "vote8_minus_greedy": {
+      "estimate": 0.026,
+      "ci95": [
+        0.002,
+        0.05
+      ]
+    }
+  },
+  "decision_rule_verbatim": "Paired 10,000-question bootstrap; support noninferiority only if lower bound of thinking minus voting exceeds -2 points.",
+  "noninferiority_supported": true,
+  "item_set": {
+    "exact_match_questions_json": true,
+    "exact_match_original_evaluation": true,
+    "question_text_and_gold_match": true,
+    "data_hash_matches_metadata": true
+  },
+  "thinking_parsed_untruncated": {
+    "n": 467,
+    "correct": 433,
+    "accuracy": 0.9271948608137045,
+    "descriptive_only": true
+  },
+  "thinking_truncated_correct": 0,
+  "thinking_truncated_parse_failures": 30,
+  "sample_level": {
+    "n": 4000,
+    "parse_failure_count": 29,
+    "truncation_count": 28
+  },
+  "token_ratio_thinking_to_vote8": 0.913492045953207,
+  "metadata": {
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "data_sha256": "7b3edf4ea1e5966312122cce16af61c9d2af3eca1428978b87987c0ee435b4f7",
+    "suffix": "\n\nSolve briefly step by step. Conclude your answer on a new line with: The answer is [number].",
+    "dtype": "float16",
+    "seed": 20261024,
+    "vote_temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": -1,
+    "short_cap": 512,
+    "thinking_cap": 4096,
+    "versions": {
+      "vllm": "0.8.5.post1",
+      "torch": "2.6.0",
+      "transformers": "4.51.3",
+      "numpy": "1.26.4"
+    }
+  },
+  "source_sha256": {
+    "colab/results-colab/longer-answer/batch_0000.json": "fcac7850aa2e10f0bf3a205ae45548ae08d759b17c5cb51e126db10de9a51a46",
+    "colab/results-colab/longer-answer/batch_0010.json": "37569afb183d3d3b004f01f19539f3ff0b58fb33142ed16af8ce0d3ee29c63e0",
+    "colab/results-colab/longer-answer/batch_0020.json": "04aad3ca55b32ce763fdef7b5f723a9a09f90cb44d145c423443f58ef7c0a922",
+    "colab/results-colab/longer-answer/batch_0030.json": "86bd4018166197c7a10b0928ffe513a6bfff693f8a3bdd117239999448b5687f",
+    "colab/results-colab/longer-answer/batch_0040.json": "42533197e8a7de0255e2aef01cd5ded8d202484f249e691b1a37019e9220c70e",
+    "colab/results-colab/longer-answer/batch_0050.json": "55062aaa8d340cba17320acbd4dfa5ec401bd48638009b01fbd66770c81e020e",
+    "colab/results-colab/longer-answer/batch_0060.json": "53fa1117f4ca30611ab090d270708651ac98c755323297215509561ceffaa89c",
+    "colab/results-colab/longer-answer/batch_0070.json": "40834d3ffe0359ba68f545e8bb621ee79872472712e7b8bbb98577c69efc4107",
+    "colab/results-colab/longer-answer/batch_0080.json": "fb7a35d228502c68a4e6a96fed69b071f2be538d6b67f89989075ed26705f7b7",
+    "colab/results-colab/longer-answer/batch_0090.json": "f8134694cfee0001606484612e975943f17c5b94154b75481cdb70e6380ef9c8",
+    "colab/results-colab/longer-answer/batch_0100.json": "0df722a2f91c65aa1ff76a2e2faf21257756f5ea52bc7e1fd8e922dc5707e66e",
+    "colab/results-colab/longer-answer/batch_0110.json": "8ebc46035a5d4081141dbfd8ffc77efdb13f2b284bc55278b069bb9141844ed3",
+    "colab/results-colab/longer-answer/batch_0120.json": "db89294d040489b9af1ee599c7aae80d5a3e7961e55dcb60c2cf0b9d55167f26",
+    "colab/results-colab/longer-answer/batch_0130.json": "5bc3aa975717888957420950211e2e16605ce629af59d04a15435bee4848951d",
+    "colab/results-colab/longer-answer/batch_0140.json": "ddad8e34184c27cf270df11c38d701232c6ad80688c72553d26166361a63abd4",
+    "colab/results-colab/longer-answer/batch_0150.json": "e847ba00fae7b2d65ca39df0100e683c7b30dacc02840507106722e85c057b56",
+    "colab/results-colab/longer-answer/batch_0160.json": "843779bbad5b925101365b92115d89ff6f45d0526f80b1aecbd18fbec057a94f",
+    "colab/results-colab/longer-answer/batch_0170.json": "8441e98dad884bb3eeba00133988da288b928411a1903cd1d79ef7db09a68a8b",
+    "colab/results-colab/longer-answer/batch_0180.json": "25ffb9b9c6367953236a031f7af8a5e8bc6f03fccd3884595ae8a3f0873b1488",
+    "colab/results-colab/longer-answer/batch_0190.json": "34679fb5e94f22731e4c4a04585e76cf91a598135523654f50c3db8516e04462",
+    "colab/results-colab/longer-answer/batch_0200.json": "b48c9d7de1f336feca14e0253b76dca83c1367a3dc7156eef500f9aba23135af",
+    "colab/results-colab/longer-answer/batch_0210.json": "23ed30b52af80cd4075497f74c61dc3921e7817dd1a98fa7dc20b2e18714c002",
+    "colab/results-colab/longer-answer/batch_0220.json": "ea475312055b6c2e5d80871552662f8f2991c3052106f308d4fb0c43fbf470b4",
+    "colab/results-colab/longer-answer/batch_0230.json": "7ebea51ca6b968e008947b9273f15b052d5f343964e532786f2f0c3f84130180",
+    "colab/results-colab/longer-answer/batch_0240.json": "852cb2cadd869b00940fdcfd635a81d7c172e060d6ac619ee38410d5efb6e436",
+    "colab/results-colab/longer-answer/batch_0250.json": "ef254cedf72c0180a98fbfc1ac1833d3aa9a5ab705848149dd1338514eb0e16d",
+    "colab/results-colab/longer-answer/batch_0260.json": "f73521f545c0ba9c537902a56cc0ae44a00937c3c1b8f4aebfc1904ff1c3d039",
+    "colab/results-colab/longer-answer/batch_0270.json": "e33c5af6f1097ea5587574ca2d98e09c96958e3675a14c8d1481b111dc4f4a1c",
+    "colab/results-colab/longer-answer/batch_0280.json": "0ad495b14caef6cbcb90103bb80d9ecc5cd549c333d4f79169e00ea90256e705",
+    "colab/results-colab/longer-answer/batch_0290.json": "8207e0106fca5fcdd3ee03b9f235e99dd92b6b072b790576f6700a5f155731b4",
+    "colab/results-colab/longer-answer/batch_0300.json": "09b92f3a4e7e77348a342d491788b73d417c3d50c4f97a38a98863e770501b23",
+    "colab/results-colab/longer-answer/batch_0310.json": "f14eb7c93bfdcd91a964e46d26def7a6a8073b41cccff6f640bdd152522a84aa",
+    "colab/results-colab/longer-answer/batch_0320.json": "29ea0ec484ab767c9f90283f22e5be31adec823fe132694bfee9a2555b32e51e",
+    "colab/results-colab/longer-answer/batch_0330.json": "78d73ea4e3c20ad807de23e8701f8ca90aa1e72cf2ebe4a23f3c7fe5841f969a",
+    "colab/results-colab/longer-answer/batch_0340.json": "fe42506e99783fe1924e1a3c8688a7ce83188a2c26f8256d63d9cd08d3cd9d22",
+    "colab/results-colab/longer-answer/batch_0350.json": "0387174abbe4c5d05944b42e36cff6ed9716edbc17f5e27af03f6cf0f88d6d55",
+    "colab/results-colab/longer-answer/batch_0360.json": "d0277828b2fd1c665bdf4ca531acfdaa79c4da5ead3009ceb1a49416a16d8d22",
+    "colab/results-colab/longer-answer/batch_0370.json": "82e363a9a47627836684f7536062b2a71fcb421df06c66544279ce26daa2553d",
+    "colab/results-colab/longer-answer/batch_0380.json": "7dcc95c108e8c78139ca934a377fe01cf4be20ecbde7dd37dd832932dc1b8528",
+    "colab/results-colab/longer-answer/batch_0390.json": "acbed06cd31e30ba96f2072326252f3ee8f3664fe23096d2253e0a26a0d48826",
+    "colab/results-colab/longer-answer/batch_0400.json": "3a64666f2a2072c33c425c473b9f3e6eda0911be8e248ad084aea5c4783f567e",
+    "colab/results-colab/longer-answer/batch_0410.json": "66cb56371ae03a1561593437f596a74b2901a2d245a7cb8827a818986d1303c5",
+    "colab/results-colab/longer-answer/batch_0420.json": "8cd83907b1c84153a2bfc27bc521a6ee3c28087d3d46b70e2029a5b3c7139c06",
+    "colab/results-colab/longer-answer/batch_0430.json": "1ac479db074999915eec66e4efa25e891570306278777853a7b7dde9d8fa35a1",
+    "colab/results-colab/longer-answer/batch_0440.json": "4806a61409763c4cf2bdcc4b9a5d39ea53306ea716584424056283398c8d07a9",
+    "colab/results-colab/longer-answer/batch_0450.json": "9cae2417496aa053953d0590267b6885e6b09a92df6e996c74842642cc2288da",
+    "colab/results-colab/longer-answer/batch_0460.json": "489b6b2f639c3466ca1d40beb266680878cb2e22aa6fd8f13ec74e126dc819e9",
+    "colab/results-colab/longer-answer/batch_0470.json": "4a0bf028bbe3c489136fe9fc7b91f76809c3821b5b6c066d50ca10beb087c643",
+    "colab/results-colab/longer-answer/batch_0480.json": "37da0d72b81cada5782418d61755797e5fa90a59e32fbb8f3f971460eb826aae",
+    "colab/results-colab/longer-answer/batch_0490.json": "a4cd9ecc4bb28034a402852f0f379ee4695a0aaea330c1c68c21cf0c40f75250",
+    "colab/results-colab/longer-answer/metadata.json": "981fca7a9a4e819d7158041da9f1c6bc55ec396875de2799dd6a4aff00ded7b7",
+    "colab/questions.json": "7b3edf4ea1e5966312122cce16af61c9d2af3eca1428978b87987c0ee435b4f7",
+    "scripts/parser.py": "989eb0e3ec4883fda97bef281fbe8b26183da839feb4f1016ee19843d9896e1d",
+    "colab/analyze_longer.py": "6ff0dbf73e5cca801f4ffd27f0752ce9dd747750269e7dec74a2494ffef63f37"
+  },
+  "downloaded_summary_matches": true
+}

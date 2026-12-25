@@ -1,158 +1,87 @@
-# Self-Consistency Gained 4.6 Points When We Fixed the Prompt, Not 15.5
+# One longer thinking answer beat eight short answers
 
-*Majority voting over sampled reasoning paths helps small models, but nearly half the original gain was an error-recovery patch for broken prompt formatting.*
+*On 500 GSM8K questions, Qwen3-1.7B scored 86.6% with one thinking answer versus 77.4% with voting. The output caps matched; actual token use did not.*
 
-There is an appealing technique in language model inference called [self-consistency](https://arxiv.org/abs/2203.11171). Instead of generating one greedy completion at temperature zero, you sample multiple reasoning paths at temperature 0.7, parse the answers, and take the plurality vote. The popular claim is that self-consistency delivers a large reasoning boost on local hardware, letting compact models rival larger ones without fine-tuning.
+I started by asking whether voting over several answers helped a small model solve math problems. It did. Then I tested the alternative I had left out: give the model room for one longer thinking answer.
 
-In production, compute is never free. Generating eight samples multiplies decode cost, memory bandwidth, and latency by eight. At scale, you need to know whether that 8x compute tax buys a genuine leap in mathematical capability, or whether simpler prompt fixes deliver the same outcome at lower cost.
+That changed what I would test first. It also left my earlier warning intact: repeated agreement is not a correctness check.
 
-Here is the setup, the flawed history that misled earlier benchmarks, the clean confirmatory rerun, and the real numbers.
+> **The short version**
+>
+> In the new run, thinking greedy scored **86.6%**, eight-answer voting **77.4%**, and short greedy **74.8%**, on the same **500 questions**. Thinking minus voting was **+9.2 percentage points**, with a paired **95% CI of +5.6 to +12.8**.
+>
+> This passes my frozen noninferiority rule. It is a comparison of equal maximum output allowance, not equal actual tokens or compute. Voting still helped over short greedy; allowing one longer thinking answer helped more here.
 
----
+## What I tested
 
-### What I Expected
+I used Qwen3-1.7B on GSM8K math word problems. Self-consistency means sampling several answers, extracting their final numbers, and choosing the most frequent one. This is a plurality vote; the winner need not have a majority.
 
-The logic behind majority voting is straightforward. Multi-step reasoning requires sequential deductions. If an instruction-tuned model has an 80% chance of navigating each step correctly, a single greedy path might stumble on step four. Sampling several attempts creates independent opportunities to find the correct deduction. As long as correct paths cluster on the identical numerical answer while flawed paths scatter across different errors, plurality voting filters out noise.
+The new run generated short greedy answers with thinking off, eight nonthinking samples at temperature **0.7** and top-p **0.95**, and one thinking-mode greedy answer. Each short answer could use **512 output tokens**. The thinking answer could use **4,096**, matching the voting arm's total cap. Greedy decoding used temperature zero.
 
-I expected self-consistency to deliver between five and eight percentage points of improvement on grade-school math word problems. That gain would be noticeable, but at an 8x multiplier on tokens, it would sit right on the edge of economic feasibility for production systems.
+All arms received the same instruction to solve briefly and conclude with “The answer is [number].” Unparsed samples did not vote; ties went to the earliest sample. A thinking output without its closing reasoning delimiter had no accepted final answer.
 
----
+I checked every question and gold answer against the saved main evaluation. These were the same selected questions, not a fresh test set.
 
-### The Earlier Runs and the Suspicious Leap
+## Results: one longer answer versus eight short answers
 
-This experiment extends a sequence of earlier attempts, described in my [self-consistency voting repo](https://github.com/nankris/self-consistency-voting). In the initial test, I evaluated Qwen3-0.6B on 40 GSM8K questions locally on CPU. Greedy single-sample decoding scored 50.5%, while a majority vote of five samples reached 57.5% (+7.0 percentage points). But five CPU samples took 79 seconds per question, whereas a single call to a frontier cloud API finished in 9 seconds and scored 100%.
+![Longer-answer results](verification/longer-answer-results.png)
 
-Attempts to scale up to Qwen3-4B on cloud GPUs stalled due to allocation refusals. In the last of those runs, I evaluated `Qwen/Qwen3-1.7B` on 400 questions using an A100 GPU. The raw numbers looked extraordinary:
+*New run; n=500 per arm. Accuracy intervals are question-bootstrap 95% intervals. Tokens are mean output tokens per question, summed across all eight samples for voting.*
 
-- Greedy accuracy: 28.50% (114/400 correct)
-- Vote of five accuracy: 44.00% (176/400 correct)
-- Primary paired difference: **+15.50 percentage points** (95% bootstrap CI [+11.50, +19.50] pp)
+The frozen rule in `PLAN.md` was:
 
-A jump of 15.5 percentage points suggested sampling unlocked latent reasoning capabilities.
+> “Paired 10,000-question bootstrap; support noninferiority only if lower bound of thinking minus voting exceeds -2 points.”
 
----
+I used **10,000 paired resamples**, with bootstrap seed **20261024**. Thinking minus voting was **+9.2 points [5.6, 12.8]**. The lower bound exceeds **−2**, so **noninferiority is supported**. The interval also lies above zero; that is an observed positive difference, without changing the frozen success criterion.
 
-### The Flaw I Found
+The secondary comparisons were thinking minus short greedy, **+11.8 points [8.2, 15.4]**, and voting minus short greedy, **+2.6 points [0.2, 5.0]**. Both intervals are **95%** and descriptive.
 
-A 1.7B parameter instruction-tuned model scoring only 28.5% on GSM8K did not make sense. Qwen3-1.7B is a capable model that typically clears 65% on grade-school arithmetic.
+Thinking had **33 parse failures (6.6%)**, including all **30 truncated outputs (6.0%)**. All were counted as wrong in the headline score. Among parsed, untruncated outputs, it scored **433/467, or 92.7%**. That last number is descriptive only: excluding failures makes the denominator easier and does not replace full-sample accuracy.
 
-When I audited the raw generation outputs, the explanation became obvious. The prompt suffix used in that run read:
+### Why these baselines differ from my earlier numbers
 
-```
-Solve briefly. End with exactly: Answer: NUMBER
-```
+The original run scored **74.4%** for greedy and **79.0%** for voting: **+4.6 points [2.0, 7.2]**, a paired **95% CI**. Its original rule required at least **+5 points** and a lower bound strictly above **+2**. Both conditions failed, leaving the practical-margin verdict inconclusive.
 
-The author intended `NUMBER` to indicate where the model should place its final numerical output. But the 1.7B model took the instruction literally. In 208 out of 400 greedy completions (52.0%), the model printed the word `NUMBER` before the digit: `Answer: NUMBER 42` or `Answer: **NUMBER 18**`.
+The new scores, **74.8%** and **77.4%**, come from regenerated answers. Saved metadata records an original L4 run using vLLM **0.32.0**, versus the T4 follow-up's vLLM **0.8.5.post1**; the scripts also use different precision and seed settings. The original model revision was not recorded; the follow-up pins it.
 
-The evaluation script relied on an exact regular expression expecting digits immediately following `Answer:`. Because the word `NUMBER` intervened, the parser classified the output as a parse failure. In total, 55.75% of greedy outputs (223/400) and 55.80% of stochastic samples (1,116/2,000) failed to parse.
+This is a different inference stack and run. Sampling variation can move the voting score; runtime differences can affect greedy outputs too. I cannot isolate how much each change contributed. Every new thinking comparison uses its own concurrently generated baselines, never the old voting score.
 
-When half your responses fail to parse, majority voting no longer measures mathematical problem-solving. If a model generates five responses, four copy the literal string `NUMBER`, and one formats properly as `Answer: 18`, voting picks the single valid parsed number. Majority voting was acting as a noisy error-recovery mechanism for a broken prompt template.
+## Why it happens
 
-A post-hoc diagnostic script stripping the literal word `NUMBER` before parsing revealed the true underlying picture:
+The earlier saved samples distinguish finding a correct candidate from selecting it. A correct answer appeared somewhere among the eight samples on **439 questions**, but voting selected correctly on **395**. Its errors split into **61** questions with no correct candidate and **44** where a correct candidate lost.
 
-- Repaired greedy accuracy: 68.50% (274/400 correct)
-- Repaired vote of five accuracy: 77.25% (309/400 correct)
-- True paired difference: **+8.75 percentage points** (95% CI [+5.25, +12.25] pp)
+Voting itself added value: averaging over sample order and tied winners beat choosing a random saved sample by **3.69 points [2.36, 5.04]**, a paired **95% CI**. That analysis reuses the original generations.
 
-Over 40% of the originally reported +15.50 point gain was an artifact created by fragile string matching.
+![Original-run agreement groups](selection-audit/full/agreement.png)
 
----
+*Original run only. Agreement groups use all eight samples as the denominator. Intervals are Wilson 95% intervals; the groups are descriptive.*
 
-### The Clean Protocol and Fresh Rerun
+Even unanimous votes were wrong on **24 of 326 questions**. Repeated sampling can repeat a mistake. A longer thinking answer may allow more intermediate work, but this experiment does not identify the internal cause of its gain. It changes both thinking mode and the per-answer cap; it does not isolate length alone.
 
-To establish the genuine effect of self-consistency, I pre-registered a cleanup protocol in this experiment before launching GPU work:
+## What surprised me
 
-1. **Clean prompt**: We replaced the ambiguous directive with clear instructions without placeholder words: `Solve briefly step by step. Conclude your answer on a new line with: The answer is [number].`
-2. **Robust extractor**: A standardized parser that scans backwards for common concluding phrases (`The answer is X`, `Answer: X`), handles LaTeX `\boxed{X}` markup, strips GSM8K delimiters (`#### X`), and canonicalizes commas and decimals.
-3. **Pilot gate**: A pre-registered gate on 50 training questions requiring parse failure rates below 2.0% before proceeding to test evaluation.
-4. **Fresh test data**: Exactly **500 fresh GSM8K test questions** drawn strictly from test items untouched by any earlier run.
-5. **Pre-registered decision rule**: A margin of +5.0 percentage points. Given that $k=8$ samples consumes eight times the compute, self-consistency had to beat greedy decoding by at least +5.0 percentage points with a 95% bootstrap lower bound above +2.0 pp to earn a verdict of PROVEN.
+I expected the longer-answer comparison to clarify whether voting was worth its token budget. I did not expect such a clear separation in this saved sample, despite thinking's formatting failures and unfinished traces.
 
-The verification pipeline is shown in figures/diagram.png.
+Thinking used **1,157.4 output tokens per question**, versus **1,267.0** for voting and **156.3** for short greedy. It scored higher while emitting fewer tokens than voting. That is useful evidence for choosing my next baseline, but output-token totals are not a latency or serving-cost benchmark.
 
-![Verification pipeline](figures/diagram.png)
+## Before you quote these numbers
 
-*Figure 1: The experimental verification pipeline (figures/diagram.png), showing the transition from the flawed earlier prompt to the clean pilot gate, fresh confirmatory split, and decision rule.*
+**One model, one dataset, one generation seed configuration in the new run.** There are no repeated-seed trials. The bootstrap varies questions conditional on saved outputs; it does not measure variation across new generation seeds or deployments.
 
-We ran the pilot on 50 training items on an NVIDIA L4 GPU via vLLM. It passed cleanly: greedy parse failures dropped to 2.0% (a single token-limit truncation, not a formatting failure), and stochastic sample failures dropped to 0.75% (3 out of 400 samples). We then unlocked the confirmatory evaluation.
+**These follow-ups reuse selected data.** The questions were the unused remainder of earlier evaluations. GSM8K is public, model exposure is unknown, and the follow-up rules were frozen after the original aggregate results were known.
 
----
+**Thinking greedy is not the model card's recommended sampling setup.** This tests a specific baseline, not the best possible thinking configuration.
 
-### Confirmatory Results
+**The original pilot gate changed after it failed.** One greedy parse failure in **50** training questions was exactly **2%**. I relaxed “below” to “at most” that rate and restarted. That history still limits how cleanly I can describe the original protocol.
 
-The confirmatory run evaluated all 500 fresh test questions across greedy decoding ($T=0$) and eight stochastic samples per question ($T=0.7, \text{top\_p}=0.95$). Inference finished in 293.9 seconds on our Colab L4 GPU, consuming 0.96 compute units.
+**Equal caps are not equal compute.** Thinking and voting differ in actual tokens, batching, and execution. I have no controlled per-arm latency comparison.
 
-The primary headline number:
+## So what?
 
-> **+4.60 percentage points** (Greedy 74.40% vs Vote@8 79.00%, paired bootstrap 95% CI [+2.00, +7.20] pp, exact McNemar $p = 0.000824$).
+I would put a longer thinking answer beside voting before deciding to generate multiple candidates. On this model and these questions, it is the stronger baseline.
 
-Here is the complete performance breakdown across sample budgets:
+I would also inspect extraction failures, retain them in the denominator, and measure paired differences on the same questions. If I already had a pool of candidates, I would separately count missing correct answers and correct answers lost by selection. Agreement can guide further checking; it cannot replace an external correctness check.
 
-![Results Table](figures/table.png)
+The [source repository](https://github.com/nankris/self-consistency-clean) contains the raw answers, original results, selection diagnostics, and verified longer-answer summary under `colab/results-colab/`.
 
-*Figure 2: Confirmatory evaluation table (figures/table.png) rendering accuracies, 95% bootstrap confidence intervals, paired gains, and parse failure rates across all arms on 500 fresh GSM8K items.*
-
-The progression from greedy decoding to increasing vote budgets demonstrates steady improvement:
-
-![Accuracy vs Sample Budget](figures/accuracy_vs_k.png)
-
-*Figure 3: Accuracy versus sample budget (figures/accuracy_vs_k.png), showing greedy baseline performance against majority voting curves from k=1 to k=8 with 95% bootstrap error bars.*
-
-Moving from $k=1$ (75.80%) to $k=3$ (76.60%), $k=5$ (78.00%), and $k=8$ (79.00%) added consistent increments. At $k=8$, the model gained 34 questions where greedy failed but voting succeeded, while losing 11 questions where greedy was correct but the consensus strayed into an error.
-
-The paired bootstrap distribution for the primary endpoint is displayed in figures/delta_bootstrap.png:
-
-![Bootstrap Distribution](figures/delta_bootstrap.png)
-
-*Figure 4: Bootstrap distribution of paired differences between SC@8 and Greedy decoding (figures/delta_bootstrap.png), illustrating the observed +4.60 pp gain against the null line, lower gate, and superiority threshold.*
-
-The paired gain is positive and statistically reliable ($p < 0.001$). The 95% bootstrap confidence interval lower bound is +2.00 percentage points, ruling out zero impact.
-
-Formatting artifacts vanished completely, as shown in figures/parse_failure_rate.png:
-
-![Parse Failure Rate Comparison](figures/parse_failure_rate.png)
-
-*Figure 5: Parse failure rate comparison (figures/parse_failure_rate.png), contrasting the 55.8% catastrophic failure rate of the flawed earlier prompt against the 0.6% and 0.45% rates under the clean extractor.*
-
-Parse failures dropped from 55.75% to 0.60% for greedy decoding, and from 55.80% to 0.45% across all 4,000 stochastic generations.
-
----
-
-### What Surprised Me and What I Got Wrong
-
-My pre-registered hypothesis predicted that $k=8$ would beat greedy decoding by at least +5.0 percentage points. It fell short by 0.40 percentage points, landing at +4.60 pp.
-
-Under our strict decision rule, because the point estimate is below +5.0 pp while the upper confidence interval bound reaches +7.20 pp, the verdict is officially **INCONCLUSIVE**. Pre-registered rules do not get rewritten after seeing the data.
-
-What surprised me most was the baseline greedy accuracy of Qwen3-1.7B. When given an unconfusing prompt, the model solved 74.40% of the fresh GSM8K test set directly on its first try. In the earlier run, greedy accuracy was recorded as 28.50%. Merely removing the word `NUMBER` from the prompt lifted single-shot performance by 45.9 percentage points without sampling a single extra token.
-
----
-
-### What I Would Do in Production
-
-If you are considering self-consistency for a serving pipeline, here are four practical recommendations:
-
-1. **Audit your extraction regex before buying compute**: A brittle parser makes your model look incompetent and inflates the apparent value of multi-sample voting. If parse failures exceed 1%, fix your prompt template and parser before tuning temperature.
-2. **Never put placeholder labels in zero-shot prompts**: Small models under 3B parameters tend to copy literal phrases. Avoid constructs like `Answer: [NUMBER]`. Use natural phrasing such as `The answer is [number]` or provide a concrete few-shot example.
-3. **Budget for diminishing returns**: Going from greedy to $k=3$ provided +2.20 pp for a 3x compute cost. Going from $k=5$ to $k=8$ required three additional full generations to gain only 1.00 pp. For most production budgets, $k=3$ is the practical ceiling.
-4. **Reserve self-consistency for high-value asynchronous jobs**: An 8x latency and cost multiplier for a 4.6 percentage point gain is a poor trade-off for interactive chat, but reasonable for overnight batch pipelines, test-suite generation, or synthetic data verification.
-
----
-
-### Limitations
-
-This evaluation was conducted on GSM8K with `Qwen/Qwen3-1.7B`. GSM8K focuses on multi-step grade-school arithmetic. On advanced competition mathematics like MATH, error diversity is wider and self-consistency curves may differ. Furthermore, Qwen3 was evaluated with extended thinking disabled (`enable_thinking=False`); models with test-time reasoning traces enabled may show different sample consensus behavior.
-
----
-
-### Conclusion
-
-Self-consistency works. It reliably adds +4.60 percentage points to a 1.7B model on unseen math problems. But it is not magic, and it was never worth +15.5 points. Half of that earlier gain was an illusion born of a bad prompt and a strict parser. Clean evaluation matters as much as the sampling algorithm itself.
-
-Code: [self-consistency-clean](https://github.com/nankris/self-consistency-clean)
-
-## Screenshots
-![1_runner_log_head](figures/screenshots/1_runner_log_head.png)
-![2_runner_log_tail](figures/screenshots/2_runner_log_tail.png)
-![3_summary_json](figures/screenshots/3_summary_json.png)
-![4_timing](figures/screenshots/4_timing.png)
+Thanks for reading Tech in General!

@@ -1,0 +1,4 @@
+Method,Correct,Accuracy,95% CI,Mean tokens,Parse failure,Truncation
+Short greedy,374/500,74.8%,70.8–78.4%,156.3,0.2%,0.2%
+Eight-answer vote,387/500,77.4%,73.6–81.0%,"1,267.0",0.0%,3.2%
+Thinking greedy,433/500,86.6%,83.6–89.6%,"1,157.4",6.6%,6.0%

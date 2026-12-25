@@ -1,0 +1,15 @@
+{
+  "protected_post_and_backup_unchanged": true,
+  "archive_members_byte_identical": true,
+  "historical_raw_hashes_unchanged": true,
+  "all_image_placeholders_resolve": true,
+  "article_and_repo_blog_synchronized": true,
+  "no_markdown_tables_in_article": true,
+  "word_count": 1146,
+  "subtitle_characters": 149,
+  "review_line_count": 42,
+  "number_audit_article_entries": 25,
+  "number_audit_figure_entries": 11,
+  "verdict": "STRONG",
+  "hold_reasons": []
+}

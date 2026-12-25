@@ -1,0 +1,35 @@
+{
+  "n": 500,
+  "arm_order": [
+    "greedy",
+    "vote8",
+    "thinking_greedy"
+  ],
+  "accuracy": [
+    0.748,
+    0.774,
+    0.866
+  ],
+  "mean_output_tokens": [
+    156.284,
+    1267.028,
+    1157.42
+  ],
+  "parse_failure_rate": [
+    0.002,
+    0.0,
+    0.066
+  ],
+  "truncation_rate": [
+    0.002,
+    0.032,
+    0.06
+  ],
+  "thinking_minus_vote": 0.092,
+  "ci95": [
+    0.056,
+    0.128
+  ],
+  "noninferiority_supported": true,
+  "interpretation": "Equal maximum output allowance, not equal actual tokens or measured compute."
+}

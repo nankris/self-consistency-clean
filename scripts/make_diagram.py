@@ -222,7 +222,7 @@ def main():
     print(f"Generated {excal_file}")
 
     png_file = FIGURES_DIR / "diagram.png"
-    render_cmd = ["node", os.environ.get("EXCALIDRAW_RENDER", "/workspace/tools/excalidraw/render.cjs"), str(excal_file), str(png_file), "2"]
+    render_cmd = ["node", os.environ.get("EXCALIDRAW_RENDER", "render.cjs"), str(excal_file), str(png_file), "2"]
     res = subprocess.run(render_cmd, capture_output=True, text=True)
     if res.returncode == 0:
         print(f"Rendered {png_file} successfully!")
